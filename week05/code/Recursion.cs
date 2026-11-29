@@ -157,6 +157,31 @@ public static class Recursion
     public static void WildcardBinary(string pattern, List<string> results)
     {
         // TODO Start Problem 4
+        // Find the first wildcard
+        int wildcardIndex = pattern.IndexOf('*');
+
+        // Base case: No wildcards remain
+        if (wildcardIndex == -1)
+        {
+            results.Add(pattern);
+            return;
+        }
+
+        // Replace the wildcard with 0
+        string zeroPattern =
+            pattern[..wildcardIndex] +
+            "0" +
+            pattern[(wildcardIndex + 1)..];
+
+        // Replace the wildcard with 1
+        string onePattern =
+            pattern[..wildcardIndex] +
+            "1" +
+            pattern[(wildcardIndex + 1)..];
+
+        // Explore both possibilities
+        WildcardBinary(zeroPattern, results);
+        WildcardBinary(onePattern, results);
     }
 
     /// <summary>
@@ -167,15 +192,39 @@ public static class Recursion
     {
         // If this is the first time running the function, then we need
         // to initialize the currPath list.
-        if (currPath == null) {
+        if (currPath == null)
+        {
             currPath = new List<ValueTuple<int, int>>();
         }
-        
+
         // currPath.Add((1,2)); // Use this syntax to add to the current path
 
         // TODO Start Problem 5
         // ADD CODE HERE
 
         // results.Add(currPath.AsString()); // Use this to add your path to the results array keeping track of complete maze solutions when you find the solution.
+        // Stop if this position is not valid
+        if (!maze.IsValidMove(currPath, x, y))
+            return;
+
+        // Add the current position to the path
+        currPath.Add((x, y));
+
+        // Base case: We have reached the end
+        if (maze.IsEnd(x, y))
+        {
+            results.Add(currPath.AsString());
+        }
+        else
+        {
+            // Explore the four possible directions
+            SolveMaze(results, maze, x + 1, y, currPath); // Right
+            SolveMaze(results, maze, x, y + 1, currPath); // Down
+            SolveMaze(results, maze, x - 1, y, currPath); // Left
+            SolveMaze(results, maze, x, y - 1, currPath); // Up
+        }
+
+        // Backtrack: Remove this position before returning
+        currPath.RemoveAt(currPath.Count - 1);
     }
 }
