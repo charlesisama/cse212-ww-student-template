@@ -45,6 +45,27 @@ public static class Recursion
     public static void PermutationsChoose(List<string> results, string letters, int size, string word = "")
     {
         // TODO Start Problem 2
+        // Base case: We have selected enough letters
+        if (word.Length == size)
+        {
+            results.Add(word);
+            return;
+        }
+
+        // Try each remaining letter
+        for (int i = 0; i < letters.Length; i++)
+        {
+            string chosenLetter = letters[i].ToString();
+
+            string remainingLetters = letters.Remove(i, 1);
+
+            PermutationsChoose(
+                results,
+                remainingLetters,
+                size,
+                word + chosenLetter
+            );
+        }
     }
 
     /// <summary>
